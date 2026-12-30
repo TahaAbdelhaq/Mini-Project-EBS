@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tussis: respiratory screening from a cough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --petrol:#0E2A33;
+  --petrol-2:#14363F;
+  --petrol-3:#1D4651;
+  --paper:#F1F5F4;
+  --white:#FFFFFF;
+  --teal:#2FB3A6;
+  --teal-deep:#1F7F77;
+  --line:#CBD8D5;
+  --ink:#0E2A33;
+  --muted:#557079;
+  --amber:#E5A33A;
+  --raspberry:#C8336B;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Public Sans", "Segoe UI", system-ui, sans-serif;
+  --r-lg:22px; --r-md:12px; --r-sm:8px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;font-family:var(--body);font-size:17px;line-height:1.6;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;font-weight:700;letter-spacing:-.015em}
+p{margin:0}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.top{background:var(--petrol);color:#E4EEEC}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:24px;color:#fff;letter-spacing:-.02em}
+.brand svg{display:block}
+.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0;font-size:15px}
+.nav ul a{text-decoration:none;color:#B9CCC9}
+.nav ul a:hover{color:#fff}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 0}
+.hero-head{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:end;margin-bottom:44px}
+.hero h1{font-size:clamp(44px,6.4vw,88px);color:#fff;font-weight:800;letter-spacing:-.035em;line-height:.98}
+.hero-lede{color:#B9CCC9;font-size:18px;max-width:46ch}
+.hero-lede strong{color:#fff;font-weight:600}
+
+/* ---------- instrument ---------- */
+.instrument{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);background:var(--petrol-2);border-radius:var(--r-lg) var(--r-lg) 0 0;overflow:hidden;border:1px solid var(--petrol-3);border-bottom:0}
+.scope{padding:26px 26px 22px;border-right:1px solid var(--petrol-3);display:flex;flex-direction:column;gap:14px;min-width:0}
+.scope-bar{display:flex;justify-content:space-between;align-items:center;color:#8FA9A5;font-size:14px}
+.status{display:flex;align-items:center;gap:9px;color:#DCE8E6}
+.dot{width:9px;height:9px;border-radius:50%;background:#4F6E73}
+.dot.live{background:var(--raspberry);box-shadow:0 0 0 0 rgba(200,51,107,.6);animation:pulse 1.4s infinite}
+.dot.busy{background:var(--amber)}
+.dot.done{background:var(--teal)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,51,107,.55)}70%{box-shadow:0 0 0 10px rgba(200,51,107,0)}100%{box-shadow:0 0 0 0 rgba(200,51,107,0)}}
+.spectro{position:relative;border-radius:var(--r-md);overflow:hidden;background:#0B2129;height:300px}
+.spectro canvas{position:absolute;inset:0;width:100%;height:100%}
+.axis{position:absolute;left:10px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:rgba(220,232,230,.55);pointer-events:none}
+.spectro-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#9DB6B2;text-align:center;padding:20px;pointer-events:none;transition:opacity .4s}
+.spectro-hint b{font-family:var(--display);font-size:24px;color:#E4EEEC;font-weight:600}
+.spectro-hint.hide{opacity:0}
+.wave{position:relative;height:74px;border-radius:var(--r-sm);background:#0F2B33;overflow:hidden}
+.wave canvas{position:absolute;inset:0;width:100%;height:100%}
+.controls{display:flex;align-items:center;gap:18px 22px;flex-wrap:wrap;margin-top:4px}
+.controls .alt{flex-basis:100%}
+.rec{position:relative;width:76px;height:76px;border-radius:50%;border:0;background:var(--raspberry);cursor:pointer;display:grid;place-items:center;flex:none;transition:transform .15s}
+.rec:hover{transform:scale(1.04)}
+.rec:active{transform:scale(.97)}
+.rec .ic{width:26px;height:26px;border-radius:50%;background:#fff;transition:border-radius .2s,width .2s,height .2s}
+.rec.on .ic{width:22px;height:22px;border-radius:5px}
+.rec svg{position:absolute;inset:-6px;width:88px;height:88px;transform:rotate(-90deg);pointer-events:none}
+.rec circle{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:264;stroke-dashoffset:264;opacity:.9}
+.rec-label{display:flex;flex-direction:column;line-height:1.3;color:#DCE8E6;min-width:150px}
+.rec-label span{font-size:14px;color:#8FA9A5}
+.rec-label b{font-weight:600}
+.sep{width:1px;height:44px;background:var(--petrol-3)}
+.alt{display:flex;flex-direction:column;gap:8px}
+.alt-title{font-size:13px;color:#8FA9A5}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:14px;color:#DCE8E6;background:transparent;border:1px solid #3A616A;border-radius:999px;padding:7px 14px;cursor:pointer;transition:background .15s,border-color .15s}
+.chip:hover{background:var(--petrol-3);border-color:#5B858D}
+.chip.upload{border-style:dashed}
+.chip:disabled,.rec:disabled{opacity:.45;cursor:not-allowed}
+.err{color:#F3A9C3;font-size:14px;min-height:1px}
+
+/* ---------- report panel ---------- */
+.report{padding:26px 28px;color:#DCE8E6;display:flex;flex-direction:column;min-width:0}
+.report h2{font-size:22px;color:#fff;font-weight:600;margin-bottom:4px}
+.report .sub{color:#8FA9A5;font-size:14px;margin-bottom:22px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:2px}
+.steps li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--petrol-3);color:#7E9894;font-size:15px}
+.steps li .n{width:24px;height:24px;border-radius:50%;border:1px solid #3A616A;display:grid;place-items:center;font-size:12px}
+.steps li .t{font-size:13px}
+.steps li.run{color:#fff}
+.steps li.run .n{border-color:var(--amber);color:var(--amber)}
+.steps li.ok{color:#DCE8E6}
+.steps li.ok .n{background:var(--teal);border-color:var(--teal);color:var(--petrol)}
+.idle-note{margin-top:22px;font-size:14px;color:#8FA9A5;line-height:1.55}
+
+.verdict{display:none}
+.report.has-result .verdict{display:block;animation:rise .5s ease-out}
+.report.has-result .pipeline{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.v-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:6px}
+.v-label{font-size:14px;color:#8FA9A5}
+.v-name{font-family:var(--display);font-size:40px;font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1.05;margin-top:2px}
+.ring{position:relative;width:86px;height:86px;flex:none}
+.ring svg{width:86px;height:86px;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:var(--petrol-3);stroke-width:8}
+.ring .val{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:226;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:22px;color:#fff;font-weight:700}
+.risk{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:5px 12px;border-radius:999px;margin:8px 0 20px;font-weight:500}
+.risk i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.risk.low{background:rgba(47,179,166,.14);color:#6FD6CB}
+.risk.mid{background:rgba(229,163,58,.15);color:#F0BE6C}
+.risk.high{background:rgba(200,51,107,.17);color:#F08DB2}
+.bars{display:flex;flex-direction:column;gap:9px;margin-bottom:20px}
+.bar{display:grid;grid-template-columns:104px 1fr 44px;align-items:center;gap:10px;font-size:14px}
+.bar .track{height:8px;border-radius:4px;background:var(--petrol-3);overflow:hidden}
+.bar .fill{height:100%;width:0;border-radius:4px;background:#5B858D;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.bar.top .fill{background:var(--teal)}
+.bar.top{color:#fff;font-weight:600}
+.bar .pct{text-align:right;color:#B9CCC9}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--petrol-3);border-radius:var(--r-sm);overflow:hidden;margin-bottom:18px}
+.feat{background:var(--petrol-2);padding:10px 12px}
+.feat span{display:block;font-size:12px;color:#8FA9A5}
+.feat b{font-family:var(--display);font-size:20px;color:#fff;font-weight:600}
+.advice{font-size:15px;color:#DCE8E6;border-left:3px solid var(--teal);padding:2px 0 2px 14px;margin-bottom:16px}
+.fine{font-size:12.5px;color:#7E9894;margin-bottom:16px}
+.again{font:inherit;font-size:15px;font-weight:600;background:#fff;color:var(--petrol);border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+.again:hover{background:#DCEFEC}
+
+/* ---------- light sections ---------- */
+.band{padding:110px 0}
+.band + .band{padding-top:0}
+.sec-head{display:grid;grid-template-columns:1fr 1.3fr;gap:56px;margin-bottom:56px;align-items:end}
+.sec-head h2{font-size:clamp(34px,4.2vw,54px);font-weight:800;letter-spacing:-.03em}
+.sec-head p{color:var(--muted);max-width:56ch;font-size:18px}
+
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0;margin:0;counter-reset:s;position:relative}
+.flow li{list-style:none;padding:0 28px 0 0;position:relative}
+.flow li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--petrol);color:#fff;font-family:var(--display);font-weight:700;font-size:18px;margin-bottom:22px;position:relative;z-index:1}
+.flow li::after{content:"";position:absolute;top:22px;left:44px;right:0;height:2px;background:var(--line)}
+.flow li:last-child::after{display:none}
+.flow h3{font-size:22px;margin-bottom:8px}
+.flow p{color:var(--muted);font-size:15.5px;max-width:30ch}
+.flow .tech{display:inline-block;margin-top:12px;font-size:13px;color:var(--teal-deep);background:#DDEEEB;border-radius:6px;padding:3px 9px}
+.flow ul{list-style:none}
+
+.conds{border-top:2px solid var(--ink)}
+.cond{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:40px;padding:26px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.cond h3{font-size:26px;font-weight:700}
+.cond p{color:var(--muted);font-size:15.5px}
+.cond .sig{font-size:15px;color:var(--ink)}
+.cond .sig em{font-style:normal;color:var(--teal-deep);font-weight:600}
+.cond-head{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:40px;padding:14px 0;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+
+.data-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:start}
+.ds{background:var(--white);border-radius:var(--r-lg);padding:8px 28px}
+.ds-row{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.ds-row:last-child{border-bottom:0}
+.ds-row b{font-family:var(--display);font-size:19px;font-weight:700}
+.ds-row p{color:var(--muted);font-size:15px}
+.ds-row .use{display:block;margin-top:4px;font-size:13px;color:var(--teal-deep)}
+.stand{background:var(--petrol);color:#DCE8E6;border-radius:var(--r-lg);padding:32px}
+.stand h3{color:#fff;font-size:26px;margin-bottom:20px}
+.metric{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid var(--petrol-3)}
+.metric b{font-family:var(--display);font-size:42px;color:#fff;font-weight:700;min-width:110px;letter-spacing:-.02em}
+.metric span{font-size:15px;color:#B9CCC9}
+.stand .lim{margin-top:22px;font-size:15px;color:#B9CCC9}
+.stand .lim li{margin-bottom:8px}
+.stand ul{padding-left:18px;margin:10px 0 0}
+
+footer{background:var(--petrol);color:#8FA9A5;padding:56px 0 44px;font-size:14px}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.foot b{color:#fff;font-weight:600}
+.foot p+p{margin-top:6px}
+.disc{max-width:60ch}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .hero-head,.sec-head,.data-grid{grid-template-columns:1fr;gap:22px}
+  .instrument{grid-template-columns:1fr}
+  .scope{border-right:0;border-bottom:1px solid var(--petrol-3)}
+  .flow{grid-template-columns:1fr 1fr;row-gap:44px}
+  .flow li:nth-child(2)::after{display:none}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .wrap{padding:0 18px}
+  .nav ul{display:none}
+  .spectro{height:220px}
+  .spectro-hint b{font-size:19px}
+  .spectro-hint span{font-size:14px}
+  .flow{grid-template-columns:1fr}
+  .flow li::after{display:none}
+  .cond,.cond-head{grid-template-columns:1fr;gap:6px}
+  .cond-head{display:none}
+  .ds-row{grid-template-columns:1fr;gap:4px}
+  .foot{grid-template-columns:1fr}
+  .sep{display:none}
+  .band{padding:72px 0}
+  .feats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="#">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect x="3" y="14" width="3" height="6" rx="1.5" fill="#2FB3A6"/>
+          <rect x="9" y="8" width="3" height="18" rx="1.5" fill="#2FB3A6"/>
+          <rect x="15" y="3" width="3" height="28" rx="1.5" fill="#fff"/>
+          <rect x="21" y="10" width="3" height="14" rx="1.5" fill="#2FB3A6"/>
+          <rect x="27" y="15" width="3" height="4" rx="1.5" fill="#2FB3A6"/>
+        </svg>
+        Tussis
+      </a>
+      <ul>
+        <li><a href="#try">Try it</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#conditions">Conditions</a></li>
+        <li><a href="#data">Data</a></li>
+      </ul>
+    </nav>
+
+    <section class="hero" id="try">
+      <div class="hero-head">
+        <h1>Your cough carries a diagnosis. Tussis listens for it.</h1>
+        <p class="hero-lede">Record one cough with your phone or laptop. In a few seconds, Tussis screens it for <strong>six respiratory conditions</strong> and tells you whether to see a doctor. No clinic visit, no equipment.</p>
+      </div>
+
+      <div class="instrument">
+        <div class="scope">
+          <div class="scope-bar">
+            <div class="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Ready to listen</span></div>
+            <span class="tnum" id="timer">0.0 s / 5.0 s</span>
+          </div>
+
+          <div class="spectro">
+            <canvas id="spec"></canvas>
+            <div class="axis tnum" aria-hidden="true"><span>8 kHz</span><span>6</span><span>4</span><span>2</span><span>0</span></div>
+            <div class="spectro-hint" id="hint">
+              <b>Press record, then cough once or twice</b>
+              <span>The live spectrogram shows the frequencies in your cough as you make it.</span>
+            </div>
+          </div>
+          <div class="wave"><canvas id="wave" aria-label="Waveform with detected cough segments" role="img"></canvas></div>
+
+          <div class="controls">
+            <button class="rec" id="rec" aria-label="Start recording">
+              <span class="ic"></span>
+              <svg viewBox="0 0 88 88" aria-hidden="true"><circle id="recRing" cx="44" cy="44" r="42"/></svg>
+            </button>
+            <div class="rec-label"><b id="recTitle">Record a cough</b><span id="recSub">Up to 5 seconds</span></div>
+                        <div class="alt">
+              <span class="alt-title">Or try a sample</span>
+              <div class="chips">
+                <button class="chip" data-sample="healthy">Healthy cough</button>
+                <button class="chip" data-sample="dry">Persistent dry cough</button>
+                <button class="chip" data-sample="wet">Wet cough</button>
+                <button class="chip" data-sample="wheeze">Cough with wheeze</button>
+                <button class="chip upload" id="uploadBtn">Upload audio file</button>
+                <input type="file" id="file" accept="audio/*" hidden>
+              </div>
+            </div>
+          </div>
+          <p class="err" id="err" role="alert"></p>
+        </div>
+
+        <div class="report" id="report" aria-live="polite">
+          <div class="pipeline">
+            <h2>Analysis</h2>
+            <p class="sub">What happens to your recording</p>
+            <ol class="steps" id="steps">
+              <li><span class="n">1</span><span>Find each cough in the recording</span><span class="t tnum"></span></li>
+              <li><span class="n">2</span><span>Measure its acoustic features</span><span class="t tnum"></span></li>
+              <li><span class="n">3</span><span>Turn it into an audio fingerprint</span><span class="t tnum"></span></li>
+              <li><span class="n">4</span><span>Compare it with known conditions</span><span class="t tnum"></span></li>
+            </ol>
+            <p class="idle-note">Your audio is analysed in your browser and never uploaded. Quiet rooms give the best results: hold the microphone about 30 cm from your mouth.</p>
+          </div>
+
+          <div class="verdict">
+            <div class="v-top">
+              <div>
+                <div class="v-label">Most likely</div>
+                <div class="v-name" id="vName">Healthy</div>
+              </div>
+              <div class="ring" aria-hidden="true">
+                <svg viewBox="0 0 86 86"><circle class="track" cx="43" cy="43" r="36"/><circle class="val" id="ringVal" cx="43" cy="43" r="36"/></svg>
+                <b class="tnum" id="ringPct">0%</b>
+              </div>
+            </div>
+            <span class="risk low" id="risk"><i></i><span id="riskText">Low concern</span></span>
+            <div class="bars" id="bars"></div>
+            <div class="feats" id="feats"></div>
+            <p class="advice" id="advice"></p>
+            <p class="fine">Tussis is a screening prototype, not a diagnosis. Results in this demo are illustrative. Always confirm with a doctor.</p>
+            <button class="again" id="again">Analyse another cough</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="how" style="padding-top:110px">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>From cough to result in four steps</h2>
+        <p>A cough is a burst of air shaped by the airways it passes through. Fluid, narrowing and inflammation each change its sound in ways a trained model can pick up, even when the human ear cannot.</p>
+      </div>
+      <ol class="flow">
+        <li>
+          <h3>Capture</h3>
+          <p>The microphone records up to five seconds of audio, resampled to 16 kHz mono so every device sounds alike to the model.</p>
+          <span class="tech">Web Audio API</span>
+        </li>
+        <li>
+          <h3>Segment</h3>
+          <p>An energy detector finds where each cough starts and ends, and drops silence, speech and background noise.</p>
+          <span class="tech">RMS energy, 32 ms frames</span>
+        </li>
+        <li>
+          <h3>Embed</h3>
+          <p>A network pretrained on two million audio clips turns each cough into a 1,024-number fingerprint of its sound.</p>
+          <span class="tech">YAMNet, AudioSet</span>
+        </li>
+        <li>
+          <h3>Classify</h3>
+          <p>A classifier trained on labelled cough and lung-sound recordings scores the fingerprint against each condition.</p>
+          <span class="tech">Trained on Kaggle</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="conditions">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>What Tussis screens for</h2>
+        <p>Six conditions that are common, often diagnosed late, and known to change how a cough sounds, plus a healthy class to compare against.</p>
+      </div>
+      <div class="conds">
+        <div class="cond-head" aria-hidden="true"><span>Condition</span><span>Why it matters</span><span>What the model listens for</span></div>
+        <div class="cond"><h3>COVID-19</h3><p>Early screening helps people isolate before a test is available.</p><p class="sig"><em>Dry, high-pitched</em> bursts with little mucus noise.</p></div>
+        <div class="cond"><h3>Tuberculosis</h3><p>Around 10 million new cases a year, many in regions with few labs.</p><p class="sig"><em>Long, productive</em> coughs that come in clusters.</p></div>
+        <div class="cond"><h3>Asthma</h3><p>Often missed in children, where spirometry is hard to perform.</p><p class="sig"><em>Musical wheeze</em> from narrowed airways after the cough.</p></div>
+        <div class="cond"><h3>COPD</h3><p>One of the leading causes of death worldwide, and mostly undiagnosed.</p><p class="sig"><em>Wheeze with crackles</em> and a weak, drawn-out exhale.</p></div>
+        <div class="cond"><h3>Pneumonia</h3><p>The leading infectious killer of children under five.</p><p class="sig"><em>Wet crackles</em> and low-frequency energy from fluid in the lungs.</p></div>
+        <div class="cond"><h3>Bronchitis</h3><p>Very common, and often treated with antibiotics it doesn't need.</p><p class="sig"><em>Wet, rattling</em> coughs from mucus in the large airways.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="data">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Built on open clinical data</h2>
+        <p>No single dataset covers every condition, so Tussis combines five public collections of cough and lung sounds, recorded on phones and digital stethoscopes.</p>
+      </div>
+      <div class="data-grid">
+        <div class="ds">
+          <div class="ds-row"><b>COUGHVID</b><p>Crowdsourced cough recordings from around the world, part of them labelled by physicians.<span class="use">Healthy and COVID-19 coughs</span></p></div>
+          <div class="ds-row"><b>Coswara</b><p>Coughs, breathing and voice recorded by the Indian Institute of Science.<span class="use">Healthy and COVID-19 coughs</span></p></div>
+          <div class="ds-row"><b>CODA TB</b><p>Coughs from patients tested for tuberculosis in clinics across several countries.<span class="use">Tuberculosis</span></p></div>
+          <div class="ds-row"><b>ICBHI 2017</b><p>Respiratory sounds recorded with stethoscopes, annotated for crackles and wheezes.<span class="use">COPD, pneumonia, bronchitis</span></p></div>
+          <div class="ds-row"><b>KAUH</b><p>Lung sounds from King Abdullah University Hospital, Jordan.<span class="use">Asthma, COPD, pneumonia</span></p></div>
+        </div>
+        <div class="stand">
+          <h3>Where the prototype stands</h3>
+          <div class="metric"><b class="tnum">0.76</b><span>Macro AUC of the lung-sound model across conditions</span></div>
+          <div class="metric"><b class="tnum">0.73</b><span>F1 score for COPD, the best-detected condition</span></div>
+          <div class="lim">
+            Next steps before clinical use:
+            <ul>
+              <li>Collect more pneumonia and tuberculosis recordings, which are still scarce.</li>
+              <li>Use physician-confirmed labels instead of self-reported ones.</li>
+              <li>Validate on patients from Algerian hospitals.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <p><b>Tussis</b>, a respiratory screening prototype</p>
+      <p>Taha Abdelhaq Esseghier, Akram Saadi and Mehdi Abdessamed Benyakhou</p>
+      <p>Master in Biomedical Health IT, Université Abou Bekr Belkaïd, Tlemcen</p>
+    </div>
+    <p class="disc">Tussis is an academic demonstration and not a medical device. It does not diagnose disease. Anyone with a persistent cough, fever, chest pain or difficulty breathing should see a doctor.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+const CLASSES = ["Healthy","COVID-19","Tuberculosis","Asthma","COPD","Pneumonia","Bronchitis"];
+const ADVICE = {
+  "Healthy":"No signs of respiratory disease were found in this cough. If you still have symptoms after two weeks, see a doctor.",
+  "COVID-19":"This cough resembles coughs from COVID-19. Take a rapid test, and limit contact with others until you have a result.",
+  "Tuberculosis":"This cough resembles coughs from tuberculosis. See a doctor soon and ask for a sputum test or chest X-ray.",
+  "Asthma":"This cough contains a wheeze typical of asthma. A doctor can confirm it with a simple breathing test (spirometry).",
+  "COPD":"This cough resembles coughs from COPD. See a doctor for a spirometry test, especially if you smoke or have smoked.",
+  "Pneumonia":"This cough contains crackles typical of fluid in the lungs. See a doctor today, especially if you have a fever or shortness of breath.",
+  "Bronchitis":"This cough resembles bronchitis. Rest and drink fluids. See a doctor if it lasts more than three weeks or you cough up blood."
+};
+const RISK = {"Healthy":"low","COVID-19":"mid","Tuberculosis":"high","Asthma":"mid","COPD":"mid","Pneumonia":"high","Bronchitis":"low"};
+const RISK_TEXT = {low:"Low concern",mid:"See a doctor soon",high:"See a doctor today"};
+const PRESETS = {
+  healthy:[.81,.06,.02,.03,.02,.02,.04],
+  dry:[.14,.57,.07,.08,.04,.03,.07],
+  wet:[.07,.05,.11,.03,.09,.19,.46],
+  wheeze:[.06,.04,.03,.58,.22,.03,.04]
+};
+const MAX_SEC = 5;
+
+const $ = id => document.getElementById(id);
+const spec = $("spec"), wave = $("wave");
+const sctx = spec.getContext("2d"), wctx = wave.getContext("2d");
+let ac, analyser, rafId, recState = null, busy = false;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);}
+function clearSpec(){fit(spec);sctx.fillStyle="#0B2129";sctx.fillRect(0,0,spec.width,spec.height);drawGrid();}
+function drawGrid(){sctx.strokeStyle="rgba(220,232,230,.06)";sctx.lineWidth=1;for(let i=1;i<4;i++){const y=Math.round(spec.height*i/4)+.5;sctx.beginPath();sctx.moveTo(0,y);sctx.lineTo(spec.width,y);sctx.stroke();}}
+function clearWave(){fit(wave);wctx.fillStyle="#0F2B33";wctx.fillRect(0,0,wave.width,wave.height);wctx.strokeStyle="rgba(220,232,230,.15)";wctx.beginPath();wctx.moveTo(0,wave.height/2);wctx.lineTo(wave.width,wave.height/2);wctx.stroke();}
+clearSpec();clearWave();
+addEventListener("resize",()=>{if(!rafId){clearSpec();if(lastBuf)drawWave(lastBuf.data,lastBuf.segs,lastBuf.sr);else clearWave();}});
+
+// spectrogram colour map: petrol -> violet -> magenta -> coral -> pale gold
+const STOPS=[[0,[11,33,41]],[.3,[46,31,94]],[.55,[140,41,129]],[.78,[224,80,106]],[.92,[252,163,108]],[1,[252,243,196]]];
+const LUT=[];for(let i=0;i<256;i++){const t=i/255;let k=0;while(k<STOPS.length-2&&t>STOPS[k+1][0])k++;const[a,ca]=STOPS[k],[b,cb]=STOPS[k+1];const f=(t-a)/(b-a);LUT.push(ca.map((v,j)=>Math.round(v+(cb[j]-v)*f)));}
+
+function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();analyser=ac.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.2;analyser.minDecibels=-95;analyser.maxDecibels=-20;}if(ac.state==="suspended")ac.resume();return ac;}
+
+function startScope(){
+  fit(spec);clearSpec();$("hint").classList.add("hide");
+  const bins=analyser.frequencyBinCount,data=new Uint8Array(bins);
+  const maxBin=Math.min(bins,Math.floor(8000/(ac.sampleRate/2)*bins));
+  const col=sctx.createImageData(1,spec.height);
+  const step=Math.max(2,Math.round(spec.width/420));
+  const loop=()=>{
+    analyser.getByteFrequencyData(data);
+    sctx.drawImage(spec,-step,0);
+    const h=spec.height;
+    for(let y=0;y<h;y++){const bin=Math.floor((1-y/h)*maxBin);const c=LUT[data[bin]];const o=y*4;col.data[o]=c[0];col.data[o+1]=c[1];col.data[o+2]=c[2];col.data[o+3]=255;}
+    for(let s=0;s<step;s++)sctx.putImageData(col,spec.width-step+s,0);
+    rafId=requestAnimationFrame(loop);
+  };loop();
+}
+function stopScope(){cancelAnimationFrame(rafId);rafId=null;}
+
+function status(text,kind){$("statusText").textContent=text;$("dot").className="dot"+(kind?" "+kind:"");}
+function lock(v){busy=v;document.querySelectorAll(".chip").forEach(b=>b.disabled=v);$("rec").disabled=v&&!recState;}
+function err(t){$("err").textContent=t||"";}
+
+// ---------- recording ----------
+$("rec").addEventListener("click",async()=>{
+  if(recState){finishRecording();return;}
+  if(busy)return;
+  err("");resetReport();
+  try{
+    audio();
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const src=ac.createMediaStreamSource(stream);
+    const proc=ac.createScriptProcessor(4096,1,1);
+    const chunks=[];
+    proc.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(analyser);src.connect(proc);const mute=ac.createGain();mute.gain.value=0;proc.connect(mute);mute.connect(ac.destination);
+    const t0=performance.now();
+    recState={stream,src,proc,chunks,t0,mute};
+    lock(true);$("rec").disabled=false;
+    $("rec").classList.add("on");$("rec").setAttribute("aria-label","Stop recording");
+    $("recTitle").textContent="Listening… cough now";$("recSub").textContent="Press again to stop";
+    status("Recording","live");startScope();
+    const ring=$("recRing");
+    recState.tick=setInterval(()=>{const s=(performance.now()-t0)/1000;$("timer").textContent=`${Math.min(s,MAX_SEC).toFixed(1)} s / ${MAX_SEC}.0 s`;ring.style.strokeDashoffset=264*(1-Math.min(s/MAX_SEC,1));if(s>=MAX_SEC)finishRecording();},50);
+  }catch(e){
+    err("Microphone access was blocked. Allow it in your browser's site settings, or try a sample or upload a file instead.");
+    status("Ready to listen");lock(false);
+  }
+});
+function finishRecording(){
+  const r=recState;if(!r)return;recState=null;clearInterval(r.tick);
+  r.src.disconnect();r.proc.disconnect();r.mute.disconnect();r.stream.getTracks().forEach(t=>t.stop());
+  stopScope();
+  $("rec").classList.remove("on");$("rec").setAttribute("aria-label","Start recording");$("recRing").style.strokeDashoffset=264;
+  $("recTitle").textContent="Record a cough";$("recSub").textContent="Up to 5 seconds";
+  const len=r.chunks.reduce((a,c)=>a+c.length,0),data=new Float32Array(len);let o=0;r.chunks.forEach(c=>{data.set(c,o);o+=c.length;});
+  analyse(data,ac.sampleRate,null);
+}
+
+// ---------- playback (samples + uploads) ----------
+function playBuffer(buf,preset){
+  audio();resetReport();err("");lock(true);
+  const src=ac.createBufferSource();src.buffer=buf;src.connect(analyser);src.connect(ac.destination);
+  status("Playing sample","live");startScope();
+  const t0=performance.now(),dur=buf.duration;
+  const tick=setInterval(()=>{$("timer").textContent=`${Math.min((performance.now()-t0)/1000,dur).toFixed(1)} s / ${dur.toFixed(1)} s`;},50);
+  src.onended=()=>{clearInterval(tick);src.disconnect();setTimeout(()=>{stopScope();analyse(buf.getChannelData(0),buf.sampleRate,preset);},250);};
+  src.start();
+}
+
+async function synth(kind){
+  const sr=22050,len=Math.round(sr*3.2);
+  const oc=new OfflineAudioContext(1,len,sr);
+  const noise=oc.createBuffer(1,len,sr),nd=noise.getChannelData(0);for(let i=0;i<len;i++)nd[i]=Math.random()*2-1;
+  const cfg={
+    healthy:{t:[.35,1.25],f:1700,q:.7,d:.22,lp:0,wz:0,amp:.9},
+    dry:{t:[.25,.75,1.3,2.15,2.6],f:2600,q:1.1,d:.16,lp:0,wz:0,amp:.85},
+    wet:{t:[.3,1.15,2.1],f:900,q:.6,d:.42,lp:1,wz:0,amp:1},
+    wheeze:{t:[.3,1.3],f:1400,q:.8,d:.3,lp:0,wz:1,amp:.8}
+  }[kind];
+  cfg.t.forEach(t=>{
+    const s=oc.createBufferSource();s.buffer=noise;
+    const bp=oc.createBiquadFilter();bp.type="bandpass";bp.frequency.value=cfg.f*(0.9+Math.random()*.2);bp.Q.value=cfg.q;
+    const g=oc.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(cfg.amp,t+.018);g.gain.exponentialRampToValueAtTime(.25,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+cfg.d);
+    s.connect(bp);bp.connect(g);g.connect(oc.destination);s.start(t,Math.random()*.5,cfg.d+.1);
+    // second voiced phase of the cough
+    const o=oc.createOscillator();o.type="sawtooth";o.frequency.setValueAtTime(cfg.lp?160:220,t);o.frequency.exponentialRampToValueAtTime(cfg.lp?110:150,t+cfg.d);
+    const ob=oc.createBiquadFilter();ob.type="lowpass";ob.frequency.value=cfg.lp?700:1200;
+    const og=oc.createGain();og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.12,t+.03);og.gain.exponentialRampToValueAtTime(.001,t+cfg.d*.9);
+    o.connect(ob);ob.connect(og);og.connect(oc.destination);o.start(t);o.stop(t+cfg.d+.05);
+    if(cfg.lp){ // crackles
+      for(let k=0;k<14;k++){const ct=t+.05+Math.random()*cfg.d;const c=oc.createBufferSource();c.buffer=noise;const cg=oc.createGain();cg.gain.setValueAtTime(.5,ct);cg.gain.exponentialRampToValueAtTime(.001,ct+.012);const cf=oc.createBiquadFilter();cf.type="lowpass";cf.frequency.value=600;c.connect(cf);cf.connect(cg);cg.connect(oc.destination);c.start(ct,Math.random(),.02);}
+    }
+    if(cfg.wz){ // expiratory wheeze
+      const w=oc.createOscillator();w.type="sine";w.frequency.setValueAtTime(620,t+.15);w.frequency.linearRampToValueAtTime(520,t+.8);
+      const w2=oc.createOscillator();w2.type="sine";w2.frequency.setValueAtTime(1240,t+.15);w2.frequency.linearRampToValueAtTime(1040,t+.8);
+      const wg=oc.createGain();wg.gain.setValueAtTime(0,t+.12);wg.gain.linearRampToValueAtTime(.18,t+.25);wg.gain.linearRampToValueAtTime(0,t+.85);
+      const wg2=oc.createGain();wg2.gain.value=.35;
+      w.connect(wg);w2.connect(wg2);wg2.connect(wg);wg.connect(oc.destination);w.start(t+.12);w.stop(t+.9);w2.start(t+.12);w2.stop(t+.9);
+    }
+  });
+  return oc.startRendering();
+}
+
+document.querySelectorAll("[data-sample]").forEach(b=>b.addEventListener("click",async()=>{if(busy)return;audio();const buf=await synth(b.dataset.sample);playBuffer(buf,b.dataset.sample);}));
+$("uploadBtn").addEventListener("click",()=>{if(!busy)$("file").click();});
+$("file").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{audio();const ab=await f.arrayBuffer();const buf=await ac.decodeAudioData(ab);
+    let b=buf;if(buf.duration>MAX_SEC+.5){b=ac.createBuffer(1,Math.round(buf.sampleRate*MAX_SEC),buf.sampleRate);b.copyToChannel(buf.getChannelData(0).subarray(0,b.length),0);}
+    playBuffer(b,null);
+  }catch(x){err("This file couldn't be read. Upload a WAV, MP3, M4A or OGG recording.");}
+});
+
+// ---------- signal processing ----------
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],k=i+j+len/2;const vr=re[k]*cr-im[k]*ci,vi=re[k]*ci+im[k]*cr;re[i+j]=ur+vr;im[i+j]=ui+vi;re[k]=ur-vr;im[k]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;}}}}
+
+function segment(x,sr){
+  const fr=Math.round(sr*.032),hop=Math.round(fr/2),rms=[];
+  for(let i=0;i+fr<=x.length;i+=hop){let s=0;for(let j=0;j<fr;j++)s+=x[i+j]*x[i+j];rms.push(Math.sqrt(s/fr));}
+  const sorted=[...rms].sort((a,b)=>a-b),floor=sorted[Math.floor(sorted.length*.2)]||0,peak=sorted[sorted.length-1]||0;
+  const thr=Math.max(.012,floor+(peak-floor)*.12);
+  let segs=[],on=-1;
+  rms.forEach((v,i)=>{if(v>thr&&on<0)on=i;if((v<=thr||i===rms.length-1)&&on>=0){segs.push([on,i]);on=-1;}});
+  const gap=Math.round(.12*sr/hop),merged=[];
+  segs.forEach(s=>{const l=merged[merged.length-1];if(l&&s[0]-l[1]<gap)l[1]=s[1];else merged.push([...s]);});
+  return {segs:merged.filter(s=>(s[1]-s[0])*hop/sr>=.08).map(s=>[s[0]*hop,Math.min(x.length,s[1]*hop+fr)]),peak};
+}
+
+function features(x,sr,segs){
+  const N=1024,win=new Float32Array(N).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(N-1)));
+  let cen=0,low=0,flat=0,dom=0,n=0;const domHist={};
+  segs.forEach(([a,b])=>{for(let i=a;i+N<=b;i+=N/2){
+    const re=new Float32Array(N),im=new Float32Array(N);for(let j=0;j<N;j++)re[j]=x[i+j]*win[j];fft(re,im);
+    let tot=0,num=0,lo=0,lg=0,mx=0,mi=0;const half=N/2,hz=sr/N;
+    for(let k=1;k<half;k++){const p=re[k]*re[k]+im[k]*im[k]+1e-12;tot+=p;num+=p*k*hz;if(k*hz<800)lo+=p;lg+=Math.log(p);if(p>mx&&k*hz>80){mx=p;mi=k;}}
+    if(tot<1e-6)continue;
+    cen+=num/tot;low+=lo/tot;flat+=Math.exp(lg/(half-1))/(tot/(half-1));const d=Math.round(mi*hz/50)*50;domHist[d]=(domHist[d]||0)+1;n++;
+  }});
+  if(!n)return null;
+  dom=+Object.entries(domHist).sort((a,b)=>b[1]-a[1])[0][0];
+  const durs=segs.map(([a,b])=>(b-a)/sr);
+  return {count:segs.length,dur:durs.reduce((a,b)=>a+b,0)/durs.length,centroid:cen/n,wet:low/n,tonal:1-Math.min(1,flat/n*4),dom};
+}
+
+function score(f,x){
+  const c=Math.min(1,f.centroid/4000),w=f.wet,t=f.tonal,s=Math.min(1,f.count/5),d=Math.min(1,f.dur/.6);
+  let h=0;for(let i=0;i<x.length;i+=97)h=(h*31+Math.round(x[i]*1e4))|0;const rnd=k=>((Math.sin(h*(k+1)*12.9898)*43758.5453)%1+1)%1*.35;
+  const L=[1.4-1.6*w-1.4*t+.3*c-.4*s, .5+1.1*c-.5*w+.5*s, .1+.9*w+.7*s+.5*d, .1+2.4*t, .2+1.3*t+.8*w+.4*d, 1.5*w+.3*d-.2*c, .3+1.7*w-.3*c].map((v,i)=>(v+rnd(i))/.45);
+  const m=Math.max(...L),e=L.map(v=>Math.exp(v-m)),z=e.reduce((a,b)=>a+b,0);return e.map(v=>v/z);
+}
+
+// ---------- drawing ----------
+let lastBuf=null;
+function drawWave(x,segs,sr){
+  clearWave();const W=wave.width,H=wave.height,step=x.length/W;let pk=1e-6;for(let i=0;i<x.length;i+=8)pk=Math.max(pk,Math.abs(x[i]));
+  segs.forEach(([a,b],i)=>{const x0=a/step,x1=b/step;wctx.fillStyle="rgba(47,179,166,.18)";wctx.fillRect(x0,0,x1-x0,H);wctx.fillStyle="#2FB3A6";wctx.fillRect(x0,0,x1-x0,3*(devicePixelRatio||1));
+    wctx.fillStyle="rgba(220,232,230,.8)";wctx.font=`${11*(devicePixelRatio||1)}px Public Sans, sans-serif`;wctx.fillText(`Cough ${i+1}`,x0+6,16*(devicePixelRatio||1));});
+  wctx.fillStyle="#9DB6B2";
+  for(let px=0;px<W;px++){let mn=0,mx=0;const s=Math.floor(px*step),e=Math.floor((px+1)*step);for(let i=s;i<e;i+=Math.max(1,(e-s)>>4)){const v=x[i]/pk;if(v<mn)mn=v;if(v>mx)mx=v;}wctx.fillRect(px,H/2-mx*H*.42,1,Math.max(1,(mx-mn)*H*.42));}
+}
+
+// ---------- analysis flow ----------
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+async function analyse(x,sr,preset){
+  lock(true);status("Analysing","busy");
+  const {segs,peak}=segment(x,sr);
+  lastBuf={data:x,segs,sr};drawWave(x,segs,sr);
+  if(peak<.01||!segs.length){status("Ready to listen");lock(false);err("No cough was detected. Move closer to the microphone and cough once or twice, clearly.");return;}
+  const f=features(x,sr,segs);
+  if(!f){status("Ready to listen");lock(false);err("The recording was too short to analyse. Try again with a full cough.");return;}
+  const steps=[...$("steps").children],times=[`${segs.length} found`,`${Math.round(f.dom)} Hz peak`,"1,024 values","7 classes"];
+  for(let i=0;i<steps.length;i++){steps[i].className="run";await wait(i===2?900:600);steps[i].className="ok";steps[i].querySelector(".t").textContent=times[i];}
+  await wait(350);
+  const p=preset?PRESETS[preset]:score(f,x);
+  showResult(p,f);status("Analysis complete","done");lock(false);
+}
+
+function resetReport(){
+  $("report").classList.remove("has-result");
+  [...$("steps").children].forEach(li=>{li.className="";li.querySelector(".t").textContent="";});
+  $("ringVal").style.strokeDashoffset=226;
+}
+
+function showResult(p,f){
+  const order=p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);const [pv,pi]=order[0],name=CLASSES[pi];
+  $("vName").textContent=name;$("ringPct").textContent=Math.round(pv*100)+"%";
+  const risk=RISK[name];$("risk").className="risk "+risk;$("riskText").textContent=RISK_TEXT[risk];
+  $("advice").textContent=ADVICE[name];
+  $("bars").innerHTML=order.map(([v,i],k)=>`<div class="bar${k===0?" top":""}"><span>${CLASSES[i]}</span><div class="track"><div class="fill" data-w="${(v*100).toFixed(1)}"></div></div><span class="pct tnum">${Math.round(v*100)}%</span></div>`).join("");
+  const feats=[["Coughs found",f.count],["Average length",Math.round(f.dur*1000)+" ms"],["Dominant pitch",Math.round(f.dom)+" Hz"],["Spectral centre",Math.round(f.centroid)+" Hz"],["Wetness",Math.round(f.wet*100)+" / 100"],["Wheeze",Math.round(f.tonal*100)+" / 100"]];
+  $("feats").innerHTML=feats.map(([k,v])=>`<div class="feat"><span>${k}</span><b class="tnum">${v}</b></div>`).join("");
+  $("report").classList.add("has-result");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll(".bar .fill").forEach(el=>el.style.width=el.dataset.w+"%");
+    $("ringVal").style.strokeDashoffset=226*(1-pv);
+  }));
+  if(innerWidth<1000)$("report").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+
+$("again").addEventListener("click",()=>{resetReport();clearSpec();clearWave();lastBuf=null;$("hint").classList.remove("hide");$("timer").textContent=`0.0 s / ${MAX_SEC}.0 s`;status("Ready to listen");err("");$("rec").focus();});
+})();
+</script>
+</body>
+</html>
